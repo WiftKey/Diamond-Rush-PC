@@ -1,0 +1,41 @@
+-- Knight arena, silver diamond and the journey to Tibet.
+return function(p,play,tap,shot)
+    local v,i=p.game,p.i
+    local function hits(left)
+        assert(v.bossHits==left and v.lives==37,
+            ("Knight, expected %d hits left, got %d at tick %d"):format(left,v.bossHits,i.tick))
+        shot("knight"..left)
+    end
+    play("right",9); tap(nil,105)
+    shot("knightIntro")
+    for n=1,5 do tap("j",55) end
+    tap(nil,55); play("right",15); tap(nil,50); play("right",20); tap(nil,35)
+    hits(4)
+    play("up",18); tap(nil,7); play("left",19); tap(nil,20)
+    hits(3)
+    play("up",17); play("left",17); play("down",18); play("left",16); tap(nil,20)
+    hits(2)
+    -- Bait a close attack to replenish both boulders.
+    play("right",17); play("down",21); tap(nil,32)
+    shot("knightAttack")
+    play("up",18); play("left",16); tap(nil,32)
+    hits(1)
+    play("right",19); tap(nil,20)
+    hits(0)
+    tap(nil,155)
+    assert(v.bossState==15,"Knight defeat")
+    play("right",21); play("down",20); play("right",24); play("up",15)
+    play("right",26); play("up",13); play("right",29); tap(nil,75)
+    shot("silverDiamond")
+    tap(nil,220)
+    assert(i.state==27 and i.ma_I_AB_I(i.i_AB,6)==27,"Bavaria seal")
+    shot("bavariaSeal")
+    tap("down",60); tap("j",100)
+    assert(i.state==15 and v.worldId==2 and v.levelId==0,"Tibet map")
+    shot("tibetMap")
+    tap("j",165)
+    assert(i.state==1 and v.worldId==2 and v.levelId==0,"Tibet 1")
+    shot("tibet1")
+    print("PASS Bavaria 10, four hits, silver diamond, seal, entered Tibet 1, lives",v.lives)
+    require("tests.integration.tibet")(p,play,tap,shot)
+end
